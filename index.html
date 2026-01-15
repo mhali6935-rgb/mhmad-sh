@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إيقونة الارشاد التربوي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; }
+        
+        /* الخط الذهبي */
+        .golden-text {
+            font-family: 'Reem Kufi', sans-serif;
+            color: #d4af37;
+            background: linear-gradient(to bottom, #fcd34d, #b45309);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* تصميم الحقول */
+        .card { 
+            @apply bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 mb-8 transition-all duration-300 hover:shadow-xl relative overflow-hidden; 
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #10b981, #059669);
+        }
+
+        .label-text { 
+            @apply block text-slate-800 font-bold text-sm mb-2 mt-5 leading-relaxed bg-slate-50 p-3 rounded-xl border-r-4 border-emerald-500 w-full;
+        }
+        
+        .input-area { 
+            @apply w-full p-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white shadow-sm text-gray-700 min-h-[60px] resize-y leading-relaxed hover:border-emerald-300;
+        }
+        
+        /* العناوين */
+        .section-header {
+            @apply text-lg font-black text-center text-white bg-gradient-to-r from-emerald-900 to-emerald-700 p-4 rounded-2xl shadow-lg mb-6 transform -translate-y-2 border-b-4 border-emerald-900;
+        }
+
+        /* زر القائمة العائم */
+        .fab-menu {
+            position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px;
+            background: #0f172a; border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            color: white; cursor: pointer; z-index: 50;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .fab-menu:hover { transform: scale(1.1); }
+
+        /* زر الذكاء الاصطناعي العائم */
+        .fab-ai {
+            position: fixed; bottom: 100px; left: 30px; width: 60px; height: 60px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            color: white; cursor: pointer; z-index: 50;
+            transition: all 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+        }
+        .fab-ai:hover { transform: scale(1.1) rotate(15deg); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* لوحة التحكم (Dashboard Overlay) */
+        #dashboard-overlay {
+            position: fixed; inset: 0; background: rgba(255, 255, 255, 0.98);
+            z-index: 49; display: none; opacity: 0; transition: opacity 0.3s;
+            overflow-y: auto; padding: 20px;
+        }
+        #dashboard-overlay.open { display: flex; opacity: 1; }
+
+        .dashboard-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px; width: 100%; max-width: 1000px; margin: auto;
+        }
+
+        .dash-item {
+            @apply bg-slate-50 p-4 rounded-3xl shadow-sm border border-slate-200 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all duration-300 hover:bg-white hover:shadow-lg hover:border-emerald-400 hover:-translate-y-1;
+        }
+        .dash-icon { font-size: 2rem; }
+        .dash-title { @apply text-center font-bold text-slate-700 text-xs; }
+
+        /* نافذة الذكاء الاصطناعي */
+        #ai-window {
+            position: fixed; bottom: 170px; left: 30px; width: 320px; height: 450px;
+            background: white; border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            z-index: 51; display: none; flex-direction: column;
+            border: 1px solid #e2e8f0; overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* الأزرار */
+        .btn-action { @apply px-4 py-2 rounded-xl font-bold text-white shadow-md transition-transform active:scale-95 text-xs flex items-center gap-2 justify-center; }
+        .btn-camera { @apply bg-indigo-600 hover:bg-indigo-700; }
+        .btn-upload { @apply bg-blue-600 hover:bg-blue-700; }
+        .btn-save { @apply bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 w-full py-4 text-lg rounded-2xl shadow-xl shadow-emerald-200; }
+
+        /* منطقة الوسائط */
+        .media-box { @apply mt-3 p-4 border-2 border-dashed border-slate-300 rounded-2xl text-center bg-slate-50 hover:bg-white hover:border-emerald-400 transition-colors; }
+        .preview-img { @apply max-h-48 mx-auto rounded-xl shadow-md mt-3 border-2 border-white; }
+
+        /* الطباعة */
+        @media print {
+            .no-print, .fab-menu, .fab-ai, #dashboard-overlay, #ai-window { display: none !important; }
+            main { margin: 0 !important; padding: 0 !important; width: 100% !important; box-shadow: none !important; border: none !important; }
+            .card { border: 1px solid #000 !important; box-shadow: none !important; break-inside: avoid; margin-bottom: 20px !important; }
+            body { background: white; }
+            .header-print { display: block !important; border-bottom: 2px solid black; margin-bottom: 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden text-gray-800">
+
+    <!-- لوحة التحكم العائمة -->
+    <div id="dashboard-overlay" class="flex-col items-center justify-center">
+        <button onclick="toggleDashboard()" class="absolute top-6 left-6 p-2 bg-slate-100 text-slate-600 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <h2 class="text-3xl font-black text-slate-800 mb-2 text-center mt-10">السجلات الإرشادية</h2>
+        <p class="text-sm text-slate-500 mb-10">اختر السجل المطلوب للبدء</p>
+        <div class="dashboard-grid" id="dashboard-grid"></div>
+    </div>
+
+    <!-- نافذة الذكاء الاصطناعي -->
+    <div id="ai-window">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white flex justify-between items-center">
+            <span class="font-bold flex items-center gap-2">🤖 المساعد الذكي</span>
+            <button onclick="toggleAI()" class="text-white hover:bg-white/20 rounded-full p-1"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg></button>
+        </div>
+        <div class="flex-1 p-4 bg-slate-50 overflow-y-auto text-sm text-slate-600 leading-relaxed" id="ai-content">
+            مرحباً بك! أنا مساعدك الذكي في تطبيق "إيقونة الإرشاد".<br><br>
+            يمكنني مساعدتك في:<br>
+            • صياغة الأهداف السلوكية.<br>
+            • اقتراح خطط علاجية.<br>
+            • كتابة التقارير.<br><br>
+            كيف يمكنني خدمتك اليوم؟
+        </div>
+        <div class="p-3 border-t bg-white flex gap-2">
+            <input type="text" id="ai-input" placeholder="اكتب سؤالك هنا..." class="flex-1 bg-slate-100 border-none rounded-lg text-sm px-3 focus:ring-2 focus:ring-blue-500 outline-none">
+            <button onclick="sendAI()" class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- الأزرار العائمة -->
+    <div class="fab-menu no-print" onclick="toggleDashboard()" title="القائمة الرئيسية">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </div>
+    <div class="fab-ai no-print" onclick="toggleAI()" title="المساعد الذكي">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 flex flex-col h-full relative w-full max-w-4xl mx-auto bg-white/80 md:my-4 md:rounded-3xl overflow-hidden border border-slate-200 shadow-2xl">
+        
+        <!-- رأس الصفحة المخصص -->
+        <header class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-6 flex flex-col items-center justify-center z-10 sticky top-0 no-print shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 8.5l-2.5 1.25L12 11zm0 2.5l-5-2.5-5 2.5L12 22l10-8.5-5-2.5-5 2.5z"/></svg>
+            </div>
+            
+            <div class="flex items-center gap-4 z-10 w-full justify-between">
+                 <div class="flex items-center gap-3">
+                     <div class="bg-white p-1 rounded-full shadow-lg border-2 border-yellow-500">
+                         <img src="https://cdn-icons-png.flaticon.com/512/3406/3406935.png" class="w-12 h-12 rounded-full" alt="شعار">
+                     </div>
+                     <div>
+                         <h1 class="text-2xl font-black golden-text">إيقونة الارشاد التربوي</h1>
+                         <p class="text-[11px] text-slate-300 font-medium">إعداد الاستاذ المرشد التربوي محمد شمهود غريب الغراوي</p>
+                     </div>
+                 </div>
+                 <img src="https://upload.wikimedia.org/wikipedia/commons/f/f6/Flag_of_Iraq.svg" class="w-12 rounded shadow-md border border-white/20" alt="Iraq Flag">
+            </div>
+            
+            <div class="w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent my-4"></div>
+            
+            <div class="w-full flex justify-between items-end">
+                <h2 id="page-title" class="text-xl font-bold text-emerald-400">جاري التحميل...</h2>
+                <div class="flex gap-2">
+                    <button onclick="exportData()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs transition-colors backdrop-blur-sm">نسخة احتياطية 💾</button>
+                    <button onclick="clearCurrentForm()" class="bg-red-500/80 hover:bg-red-600/80 text-white px-3 py-1.5 rounded-lg text-xs transition-colors backdrop-blur-sm">تفريغ 🗑️</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- منطقة العمل -->
+        <div class="flex-1 overflow-y-auto p-6 pb-32 scroll-smooth bg-slate-50" id="scroll-area">
+            <form id="recordForm" onsubmit="return false;">
+                <input type="hidden" id="editId">
+                <div id="dynamic-content" class="animate-fade-in-up">
+                    <!-- الحقول -->
+                </div>
+            </form>
+
+            <div id="archive-section" class="mt-12 pt-8 border-t-2 border-dashed border-slate-300">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="text-2xl bg-emerald-100 p-2 rounded-lg">📂</span>
+                    <h3 class="font-bold text-slate-700 text-lg">الأرشيف المحفوظ</h3>
+                </div>
+                <div id="records-list" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- زر الحفظ -->
+        <div class="absolute bottom-0 left-0 right-0 p-5 bg-white/90 backdrop-blur border-t border-slate-200 z-10 no-print flex gap-3">
+             <button onclick="window.print()" class="px-6 py-4 bg-slate-800 text-white rounded-2xl font-bold hover:bg-slate-900 transition-colors shadow-lg flex-1">
+                🖨️ طباعة
+            </button>
+            <button onclick="saveRecord()" class="btn-action btn-save flex-[3]">
+                💾 حفظ السجل
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // تعريف السجلات والحقول حرفياً
+        const SECTIONS = [
+            { id: 's1', title: 'اولا/ سجل الحالة', icon: '📋' },
+            { id: 's2', title: 'ثانيا / سجل مفتاح الحالة', icon: '🔑' },
+            { id: 's3', title: 'ثالثا : سجل المتفوقين والموهوبين', icon: '⭐' },
+            { id: 's4', title: 'رابعا / سجل الطلبة المتاخرين دراسيا', icon: '📉' },
+            { id: 's5', title: 'خامسا / سجل الطلبة الغائبين', icon: '🚫' },
+            { id: 's6', title: 'سادسا / سجل الحالة الصحية', icon: '🏥' },
+            { id: 's7', title: 'سابعا / سجل فاقدي احد الوالدين او كليهما', icon: '🤲' },
+            { id: 's8', title: 'ثامنا / سجل الارشاد الفردي والجمعي', icon: '👥' },
+            { id: 's9', title: 'تاسعا / سجل الخطة السنوية', icon: '📅' },
+            { id: 's10', title: 'عاشرا / الخطة اليومية', icon: '📝' },
+            { id: 's11', title: 'احدى عشر / سجل النشاط اليومي', icon: '⚡' },
+            { id: 's12', title: 'اثنا عشر / سجل الفعاليات', icon: '📂' }
+        ];
+
+        // محتوى السجلات (HTML) حرفياً
+        const FORMS_HTML = {
+            's1': `
+                <div class="card">
+                    <h3 class="section-header">1- معلومات عن الهوية</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div><label class="label-text">أ- رمز ِالطالب :</label><textarea class="input-area" data-id="s1_a"></textarea></div>
+                        <div><label class="label-text">ب- تاريخ الوالدة :</label><textarea class="input-area" data-id="s1_b"></textarea></div>
+                        <div><label class="label-text">ت- رمز ولي الأمر :</label><textarea class="input-area" data-id="s1_t"></textarea></div>
+                        <div><label class="label-text">ث- المهنة:</label><textarea class="input-area" data-id="s1_th"></textarea></div>
+                        <div><label class="label-text">ج- عدد افراد الأسرة :</label><textarea class="input-area" data-id="s1_j"></textarea></div>
+                        <div><label class="label-text">ح- عدد الاخوة :</label><textarea class="input-area" data-id="s1_h"></textarea></div>
+                        <div><label class="label-text">خ- ترتيب بين أخوته:</label><textarea class="input-area" data-id="s1_kh"></textarea></div>
+                        <div><label class="label-text">د- يعيش الطالب مع الوالدين . الوالد . الوالدة . اخرى .........</label><textarea class="input-area" data-id="s1_d"></textarea></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">2ـ تاريخ تسجيل الحالة:</h3>
+                    <textarea class="input-area mb-4" data-id="s1_date" placeholder="التاريخ..."></textarea>
+                    <label class="label-text">أ - مصدر الحالة ( أ ـ ذاتية د ـ الاسرة ب ـ المدير - المعلم المدرس ج ـ المرشد وـ اخرون تذكر ........</label><textarea class="input-area" data-id="s1_2a"></textarea>
+                </div>
+                <div class="card">
+                    <label class="label-text">3ـ نوع الحالة ( أ ـ نفسية ت ـ تربوية ب ـ سوء تكيف اجتماعية و ـ سوء تكيف داخل الأسرة ج ـ صحية ز ـ مادية ( اقتصادية))</label><textarea class="input-area" data-id="s1_3"></textarea>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">4ـ تاريخ مراجعة الطالب للمرشد</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">أ‌- تاريخ المرة االولى/</label><textarea class="input-area" data-id="s1_4a"></textarea></div>
+                        <div><label class="label-text">ب- تاريخ المرة الثانية /</label><textarea class="input-area" data-id="s1_4b"></textarea></div>
+                        <div><label class="label-text">ج- تاريخ المرة الثالثة /</label><textarea class="input-area" data-id="s1_4c"></textarea></div>
+                        <div><label class="label-text">د- تاريخ المرة الرابعة /</label><textarea class="input-area" data-id="s1_4d"></textarea></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">5ـ الحاالة</h3>
+                    <label class="label-text">أ - تاريخ الحالة الأولى :</label><textarea class="input-area" data-id="s1_5a"></textarea>
+                    <label class="label-text">ب - موجزعنها :</label><textarea class="input-area" data-id="s1_5b" style="min-height: 100px"></textarea>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">6ـ البرنامج العلاجي المقترح :</h3>
+                    <label class="label-text">أ - الهدف :</label><textarea class="input-area" data-id="s1_6a"></textarea>
+                    <label class="label-text">ب - الإجراءات الارشادية:</label><textarea class="input-area" data-id="s1_6b" style="min-height: 100px"></textarea>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">7ـ ملاحظات المرشد عن تطوير الحالة:</h3>
+                    <label class="label-text">أ‌- الملاحظات المتابعة :</label><textarea class="input-area" data-id="s1_7a" style="min-height: 100px"></textarea>
+                    <label class="label-text">ب‌- اليوم والتاريخ :</label><textarea class="input-area" data-id="s1_7b"></textarea>
+                </div>
+                <div class="card">
+                    <h3 class="section-header">8 - تاريخ انتهاء الحالة في:</h3>
+                    <label class="label-text">أ- تاريخ انتهاء الحالة في:</label><textarea class="input-area" data-id="s1_8a"></textarea>
+                    <label class="label-text">ب-عدد الجلسات التي استغرقتها الحالة :</label><textarea class="input-area" data-id="s1_8b"></textarea>
+                </div>
+            `,
+            's2': `
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">1- الرمز :</label><textarea class="input-area" data-id="s2_1"></textarea></div>
+                        <div><label class="label-text">2- اسم الطالب:</label><textarea class="input-area" data-id="s2_2"></textarea></div>
+                        <div><label class="label-text">3- الصف والشعبة:</label><textarea class="input-area" data-id="s2_3"></textarea></div>
+                        <div><label class="label-text">4- نوع الحالة :</label><textarea class="input-area" data-id="s2_4"></textarea></div>
+                        <div><label class="label-text">5- تاريخ المراجعة:</label><textarea class="input-area" data-id="s2_5"></textarea></div>
+                    </div>
+                    <label class="label-text">6- الملاحظات :</label><textarea class="input-area" data-id="s2_6" style="min-height: 100px"></textarea>
+                </div>
+            `,
+            's3': `
+                <div class="card">
+                    <label class="label-text">1- اسم الطالب:</label><textarea class="input-area" data-id="s3_1"></textarea>
+                    
+                    <label class="label-text">2- صورة الطالب : ( بالكامرة مباشر ٫ رفع صورة من الجهاز )</label>
+                    <div class="media-box">
+                        <div class="flex gap-4 justify-center">
+                            <button onclick="triggerCamera('s3_img')" class="btn-action btn-camera flex items-center gap-2">📸 كاميرا مباشر</button>
+                            <button onclick="triggerUpload('s3_img')" class="btn-action btn-upload flex items-center gap-2">📁 رفع صورة</button>
+                        </div>
+                        <input type="file" id="file_s3_img" class="hidden" accept="image/*" onchange="previewImage(this, 'prev_s3_img')">
+                        <div id="prev_s3_img" class="hidden"><img class="preview-img"></div>
+                        <input type="hidden" data-id="s3_2">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">3- الصف والشعبة:</label><textarea class="input-area" data-id="s3_3"></textarea></div>
+                        <div><label class="label-text">4- العنوان:</label><textarea class="input-area" data-id="s3_4"></textarea></div>
+                    </div>
+                    <label class="label-text">5- نوع التفوق او الموهبة:</label><textarea class="input-area" data-id="s3_5"></textarea>
+                    <label class="label-text">6- الخدمات التي قدمها المرشد التربوي للطالب:</label><textarea class="input-area" data-id="s3_6"></textarea>
+                    <label class="label-text">7- التوجيه المهني الذي يتلائم مع تفوق وموهبة الطالب:</label><textarea class="input-area" data-id="s3_7"></textarea>
+                    <label class="label-text">8- المشكلات التي يعاني منها الطالب:</label><textarea class="input-area" data-id="s3_8"></textarea>
+                    <label class="label-text">9- السلوك التوافقي للطالب مع اقرانه:</label><textarea class="input-area" data-id="s3_9"></textarea>
+                    <label class="label-text">10- الإجراءات:</label><textarea class="input-area" data-id="s3_10"></textarea>
+                    <label class="label-text">11-التقويم والمتابعة:</label><textarea class="input-area" data-id="s3_11"></textarea>
+                </div>
+            `,
+            's4': `
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">1- اسم الطالب:</label><textarea class="input-area" data-id="s4_1"></textarea></div>
+                        <div><label class="label-text">2- الصف والشعبة:</label><textarea class="input-area" data-id="s4_2"></textarea></div>
+                    </div>
+                    <label class="label-text">3- نوع التأخر:</label><textarea class="input-area" data-id="s4_3"></textarea>
+                    <label class="label-text">4- سبب التأخر:</label><textarea class="input-area" data-id="s4_4"></textarea>
+                    <label class="label-text">5- الإجراءات :</label><textarea class="input-area" data-id="s4_5"></textarea>
+                    <label class="label-text">6- التقويم والمتابعة:</label><textarea class="input-area" data-id="s4_6"></textarea>
+                </div>
+            `,
+            's5': `
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">1- اسم الطالب:</label><textarea class="input-area" data-id="s5_1"></textarea></div>
+                        <div><label class="label-text">2- الصف والشعبة:</label><textarea class="input-area" data-id="s5_2"></textarea></div>
+                    </div>
+                    <label class="label-text">3- نوع الغياب: ( هروب ٫ تأخر عن الدوام ٫ غياب بعذر ٫ غياب ٫ بدون عذر )</label><textarea class="input-area" data-id="s5_3"></textarea>
+                    <label class="label-text">4- سبب الغياب:</label><textarea class="input-area" data-id="s5_4"></textarea>
+                    <label class="label-text">5- الإجراءات:</label><textarea class="input-area" data-id="s5_5"></textarea>
+                    <label class="label-text">6- التقويم والمتابعة:</label><textarea class="input-area" data-id="s5_6"></textarea>
+                </div>
+            `,
+            's6': `
+                <div class="card">
+                    <label class="label-text">1- اسم الطالب:</label><textarea class="input-area" data-id="s6_1"></textarea>
+                    
+                    <label class="label-text">2- صورة الطالب ( بالكامرة مباشر ٫ رفع صورة من الجهاز )</label>
+                    <div class="media-box">
+                        <div class="flex gap-4 justify-center">
+                            <button onclick="triggerCamera('s6_img')" class="btn-action btn-camera flex items-center gap-2">📸 كاميرا مباشر</button>
+                            <button onclick="triggerUpload('s6_img')" class="btn-action btn-upload flex items-center gap-2">📁 رفع صورة</button>
+                        </div>
+                        <input type="file" id="file_s6_img" class="hidden" accept="image/*" onchange="previewImage(this, 'prev_s6_img')">
+                        <div id="prev_s6_img" class="hidden"><img class="preview-img"></div>
+                        <input type="hidden" data-id="s6_2">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">3- الصف والشعبة:</label><textarea class="input-area" data-id="s6_3"></textarea></div>
+                        <div><label class="label-text">4- عنوانه :</label><textarea class="input-area" data-id="s6_4"></textarea></div>
+                        <div><label class="label-text">5- الهاتف:</label><textarea class="input-area" data-id="s6_5"></textarea></div>
+                        <div><label class="label-text">6- نوع المرض:</label><textarea class="input-area" data-id="s6_6"></textarea></div>
+                    </div>
+                    <label class="label-text">7- مدى تطور المرض وتأثيره على الطالب :</label><textarea class="input-area" data-id="s6_7"></textarea>
+                    <label class="label-text">8- الإجراءات:</label><textarea class="input-area" data-id="s6_8"></textarea>
+                    <label class="label-text">9- التقويم والمتابعة:</label><textarea class="input-area" data-id="s6_9"></textarea>
+                    <label class="label-text">10-</label><textarea class="input-area" data-id="s6_10"></textarea>
+                </div>
+            `,
+            's7': `
+                <div class="card">
+                    <label class="label-text">1- اسم الطالب:</label><textarea class="input-area" data-id="s7_1"></textarea>
+                    
+                    <label class="label-text">2- صورة الطالب : ( بالكامرة مباشر ٫ رفع صورة من الجهاز )</label>
+                    <div class="media-box">
+                        <div class="flex gap-4 justify-center">
+                            <button onclick="triggerCamera('s7_img')" class="btn-action btn-camera flex items-center gap-2">📸 كاميرا مباشر</button>
+                            <button onclick="triggerUpload('s7_img')" class="btn-action btn-upload flex items-center gap-2">📁 رفع صورة</button>
+                        </div>
+                        <input type="file" id="file_s7_img" class="hidden" accept="image/*" onchange="previewImage(this, 'prev_s7_img')">
+                        <div id="prev_s7_img" class="hidden"><img class="preview-img"></div>
+                        <input type="hidden" data-id="s7_2">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">3- الصف والشعبة:</label><textarea class="input-area" data-id="s7_3"></textarea></div>
+                        <div><label class="label-text">4- العنوان:</label><textarea class="input-area" data-id="s7_4"></textarea></div>
+                    </div>
+                    <label class="label-text">5- نوع الفقدان : ( طلاق ٫ وفاة ٫ هجر ٫ استشهاد ٫ اخرى )</label><textarea class="input-area" data-id="s7_5"></textarea>
+                    <label class="label-text">6- الطالب يعيش مع:</label><textarea class="input-area" data-id="s7_6"></textarea>
+                    <label class="label-text">7- ولي امر الطالب:</label><textarea class="input-area" data-id="s7_7"></textarea>
+                    <label class="label-text">8- مستوى الطالب العلمي قبل الفقدان :</label><textarea class="input-area" data-id="s7_8"></textarea>
+                    <label class="label-text">9- مستوى الطالب العلمي بعد الفقدان :</label><textarea class="input-area" data-id="s7_9"></textarea>
+                    <label class="label-text">10- سلوك الطالب ومواظبته :</label><textarea class="input-area" data-id="s7_10"></textarea>
+                    <label class="label-text">11- الإجراءات:</label><textarea class="input-area" data-id="s7_11"></textarea>
+                    <label class="label-text">12- التقويم والمتابعة:</label><textarea class="input-area" data-id="s7_12"></textarea>
+                </div>
+            `,
+            's8': `
+                <div class="card">
+                    <label class="label-text">1-عنوان الجلسة االرشادية :</label><textarea class="input-area" data-id="s8_1"></textarea>
+                    <label class="label-text">2ـ الهدف العام:</label><textarea class="input-area" data-id="s8_2"></textarea>
+                    <label class="label-text">3ـ الاهداف الخاصة:</label><textarea class="input-area" data-id="s8_3"></textarea>
+                    <label class="label-text">4ـ النشطة والستراتجيات الارشادية:</label><textarea class="input-area" data-id="s8_4"></textarea>
+                    <label class="label-text">5ـ المستفيد من الجلسة الارشادية:</label><textarea class="input-area" data-id="s8_5"></textarea>
+                    <label class="label-text">6ـ تاريخ الجلسة:</label><textarea class="input-area" data-id="s8_6"></textarea>
+                    <label class="label-text">7ـ التقويم والمتابعة:</label><textarea class="input-area" data-id="s8_7"></textarea>
+                </div>
+            `,
+            's9': `
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div><label class="label-text">1- شهر ايلول :</label><textarea class="input-area" data-id="s9_1"></textarea></div>
+                        <div><label class="label-text">2- شهر تشرين الاول:</label><textarea class="input-area" data-id="s9_2"></textarea></div>
+                        <div><label class="label-text">3- شهر تشرين الثاني:</label><textarea class="input-area" data-id="s9_3"></textarea></div>
+                        <div><label class="label-text">4- شهر كانون الاول:</label><textarea class="input-area" data-id="s9_4"></textarea></div>
+                        <div><label class="label-text">5- شهر كانون الثاني:</label><textarea class="input-area" data-id="s9_5"></textarea></div>
+                        <div><label class="label-text">6- شهر شهر شباط:</label><textarea class="input-area" data-id="s9_6"></textarea></div>
+                        <div><label class="label-text">7- شهر اذار:</label><textarea class="input-area" data-id="s9_7"></textarea></div>
+                        <div><label class="label-text">8- شهر نيسان:</label><textarea class="input-area" data-id="s9_8"></textarea></div>
+                        <div><label class="label-text">9- شهر أيار:</label><textarea class="input-area" data-id="s9_9"></textarea></div>
+                    </div>
+                    
+                    <label class="label-text mt-8">10- زر اصافة خطة ( رفع ملف او صورة او copy pase )</label>
+                    <div class="media-box">
+                        <button onclick="triggerUpload('s9_file')" class="btn-action btn-upload">📁 رفع ملف الخطة</button>
+                        <input type="file" id="file_s9_file" class="hidden" onchange="previewFile(this, 'prev_s9_file')">
+                        <div id="prev_s9_file" class="mt-2 text-xs text-emerald-600 font-bold"></div>
+                        <input type="hidden" data-id="s9_10">
+                    </div>
+                </div>
+            `,
+            's10': `
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">1- اليوم :</label><textarea class="input-area" data-id="s10_1"></textarea></div>
+                        <div><label class="label-text">2- التاريخ ( يوم وشهر وسنة )</label><textarea class="input-area" data-id="s10_2"></textarea></div>
+                    </div>
+                    <label class="label-text">3- النشاط او الموضوع :</label><textarea class="input-area" data-id="s10_3"></textarea>
+                    <label class="label-text">4- الهدف:</label><textarea class="input-area" data-id="s10_4"></textarea>
+                    <label class="label-text">5- الإجراءات:</label><textarea class="input-area" data-id="s10_5"></textarea>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">6- الوقت:</label><textarea class="input-area" data-id="s10_6"></textarea></div>
+                        <div><label class="label-text">7- المسؤول عن التنفيذ:</label><textarea class="input-area" data-id="s10_7"></textarea></div>
+                    </div>
+                </div>
+            `,
+            's11': `
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">1- اليوم:</label><textarea class="input-area" data-id="s11_1"></textarea></div>
+                        <div><label class="label-text">2- التاريخ:</label><textarea class="input-area" data-id="s11_2"></textarea></div>
+                    </div>
+                    <label class="label-text">3- النشاط او الموضوع:</label><textarea class="input-area" data-id="s11_3"></textarea>
+                    <label class="label-text">4- الإجراءات:</label><textarea class="input-area" data-id="s11_4"></textarea>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="label-text">5- الوقت:</label><textarea class="input-area" data-id="s11_5"></textarea></div>
+                        <div><label class="label-text">6- المسؤول عن التنفيذ</label><textarea class="input-area" data-id="s11_6"></textarea></div>
+                    </div>
+                </div>
+            `,
+            's12': `
+                <div class="card">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="label-text">1- التقرير الفصلي ( زر رفع ملف ):</label>
+                            <div class="media-box">
+                                <button onclick="triggerUpload('s12_1')" class="btn-action btn-upload">📁 رفع ملف</button>
+                                <input type="file" id="file_s12_1" class="hidden" onchange="previewFile(this, 'prev_s12_1')">
+                                <div id="prev_s12_1" class="mt-2 text-xs text-emerald-600 font-bold"></div>
+                                <input type="hidden" data-id="s12_1">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="label-text">2- البحث السنوي ( زر رفع ملف )</label>
+                            <div class="media-box">
+                                <button onclick="triggerUpload('s12_2')" class="btn-action btn-upload">📁 رفع ملف</button>
+                                <input type="file" id="file_s12_2" class="hidden" onchange="previewFile(this, 'prev_s12_2')">
+                                <div id="prev_s12_2" class="mt-2 text-xs text-emerald-600 font-bold"></div>
+                                <input type="hidden" data-id="s12_2">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="label-text">3- تقارير اخرى ( زر رفع ملف )</label>
+                            <div class="media-box">
+                                <button onclick="triggerUpload('s12_3')" class="btn-action btn-upload">📁 رفع ملف</button>
+                                <input type="file" id="file_s12_3" class="hidden" onchange="previewFile(this, 'prev_s12_3')">
+                                <div id="prev_s12_3" class="mt-2 text-xs text-emerald-600 font-bold"></div>
+                                <input type="hidden" data-id="s12_3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        let activeTab = 0;
+        let records = JSON.parse(localStorage.getItem('guidance_data_v11_pro')) || [];
+        const apiKey = ""; // تم إزالة مفتاح API للسلامة، سيتم إدخاله لاحقاً
+
+        function init() {
+            renderDashboard();
+            loadSection(0);
+        }
+
+        // توليد أزرار لوحة التحكم
+        function renderDashboard() {
+            const grid = document.getElementById('dashboard-grid');
+            grid.innerHTML = SECTIONS.map((s, index) => `
+                <div class="dash-item" onclick="loadSection(${index}); toggleDashboard();">
+                    <span class="dash-icon">${s.icon}</span>
+                    <span class="dash-title">${s.title}</span>
+                </div>
+            `).join('');
+        }
+
+        // التبديل بين الأقسام
+        function loadSection(index) {
+            activeTab = index;
+            document.getElementById('page-title').innerText = SECTIONS[index].title;
+            document.getElementById('dynamic-content').innerHTML = FORMS_HTML[SECTIONS[index].id];
+            
+            document.getElementById('editId').value = '';
+            document.getElementById('recordForm').reset();
+            renderRecordsList();
+            
+            // سكرول للأعلى
+            document.getElementById('scroll-area').scrollTop = 0;
+        }
+
+        // إظهار/إخفاء لوحة التحكم
+        function toggleDashboard() {
+            const overlay = document.getElementById('dashboard-overlay');
+            overlay.classList.toggle('open');
+        }
+
+        function toggleAI() {
+            const win = document.getElementById('ai-window');
+            win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        // الكاميرا والملفات
+        function triggerCamera(id) {
+            const input = document.getElementById(`file_${id}`);
+            input.setAttribute('capture', 'environment');
+            input.click();
+        }
+
+        function triggerUpload(id) {
+            const input = document.getElementById(`file_${id}`);
+            input.removeAttribute('capture');
+            input.click();
+        }
+
+        function previewImage(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataId = input.nextElementSibling.nextElementSibling.getAttribute('data-id');
+                    const previewDiv = document.getElementById(previewId);
+                    previewDiv.innerHTML = `<img src="${e.target.result}" class="preview-img">`;
+                    previewDiv.classList.remove('hidden');
+                    input.nextElementSibling.nextElementSibling.value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewFile(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                document.getElementById(previewId).innerText = `✅ تم اختيار: ${file.name}`;
+                // هنا يمكن تخزين اسم الملف أو محتواه (Base64) حسب الحاجة
+                const hiddenInput = input.nextElementSibling.nextElementSibling;
+                hiddenInput.value = file.name; // تخزين الاسم فقط للعرض
+            }
+        }
+
+        // حفظ البيانات
+        function saveRecord() {
+            const inputs = document.querySelectorAll('[data-id]');
+            let data = {};
+            let hasData = false;
+
+            inputs.forEach(input => {
+                data[input.getAttribute('data-id')] = input.value;
+                if (input.value.trim() !== '') hasData = true;
+            });
+
+            if (!hasData) {
+                alert("الرجاء إدخال بيانات قبل الحفظ");
+                return;
+            }
+
+            const editId = document.getElementById('editId').value;
+            const timestamp = new Date().toLocaleString('ar-EG');
+
+            if (editId) {
+                const idx = records.findIndex(r => r.id == editId);
+                records[idx].data = data;
+                records[idx].timestamp = timestamp;
+            } else {
+                records.push({
+                    id: Date.now(),
+                    tabId: activeTab,
+                    data: data,
+                    timestamp: timestamp
+                });
+            }
+
+            localStorage.setItem('guidance_data_v11_pro', JSON.stringify(records));
+            alert("تم الحفظ بنجاح ✅");
+            
+            // إعادة التعيين
+            document.getElementById('editId').value = '';
+            document.getElementById('recordForm').reset();
+            document.querySelectorAll('.preview-img').forEach(el => el.parentElement.innerHTML = '');
+            document.querySelectorAll('.media-box div[id^="prev_"]').forEach(el => el.innerHTML = '');
+            
+            renderRecordsList();
+        }
+
+        // عرض السجلات المحفوظة
+        function renderRecordsList() {
+            const list = document.getElementById('records-list');
+            const filtered = records.filter(r => r.tabId === activeTab).reverse();
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<p class="text-center text-slate-400 text-sm">لا توجد سجلات محفوظة</p>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(r => {
+                // محاولة استخراج "عنوان" للسجل من أول حقل غير فارغ
+                const firstKey = Object.keys(r.data)[0];
+                const title = r.data[firstKey] || 'سجل بدون عنوان';
+                
+                return `
+                <div class="bg-white p-4 rounded-xl border-l-4 border-emerald-500 shadow-sm flex justify-between items-center transition hover:bg-slate-50">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-emerald-900 text-sm line-clamp-1">${title}</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">${r.timestamp}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="viewRecord(${r.id})" class="text-blue-600 bg-blue-50 p-2 rounded-lg hover:bg-blue-100">👁️</button>
+                        <button onclick="editRecord(${r.id})" class="text-amber-600 bg-amber-50 p-2 rounded-lg hover:bg-amber-100">✏️</button>
+                        <button onclick="deleteRecord(${r.id})" class="text-red-600 bg-red-50 p-2 rounded-lg hover:bg-red-100">🗑️</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function editRecord(id) {
+            const rec = records.find(r => r.id == id);
+            document.getElementById('editId').value = rec.id;
+            
+            for (const [key, value] of Object.entries(rec.data)) {
+                const el = document.querySelector(`[data-id="${key}"]`);
+                if (el) {
+                    el.value = value;
+                    // استرجاع الصورة إذا وجدت
+                    if (value.startsWith('data:image')) {
+                        const imgBox = el.previousElementSibling; // div id="prev_..."
+                        if(imgBox) {
+                            imgBox.classList.remove('hidden');
+                            imgBox.innerHTML = `<img src="${value}" class="preview-img">`;
+                        }
+                    }
+                     // استرجاع اسم الملف إذا وجد
+                    else if (key.includes('s9_10') || key.includes('s12')) {
+                         const fileBox = el.previousElementSibling;
+                         if(fileBox) fileBox.innerText = `✅ ملف محفوظ: ${value}`;
+                    }
+                }
+            }
+            document.getElementById('scroll-area').scrollTop = 0;
+        }
+
+        function deleteRecord(id) {
+            if(confirm('هل أنت متأكد من حذف السجل؟')) {
+                records = records.filter(r => r.id != id);
+                localStorage.setItem('guidance_data_v11_pro', JSON.stringify(records));
+                renderRecordsList();
+            }
+        }
+
+        function viewRecord(id) {
+            const rec = records.find(r => r.id == id);
+            let printContent = `<div style="direction: rtl; font-family: 'Tajawal'; padding: 20px;">
+                <h1 style="text-align: center; color: #065f46; margin-bottom: 20px;">${SECTIONS[rec.tabId].title}</h1>`;
+            
+            const inputs = document.querySelectorAll('#dynamic-content [data-id]');
+            inputs.forEach(input => {
+                const key = input.getAttribute('data-id');
+                const val = rec.data[key];
+                if (val) {
+                    let label = "";
+                    let prev = input.previousElementSibling;
+                    while(prev && !prev.classList.contains('label-text')) {
+                        prev = prev.previousElementSibling;
+                    }
+                    if(prev) label = prev.innerText;
+
+                    if (val.startsWith('data:image')) {
+                        printContent += `<div style="margin-bottom: 15px;"><strong>${label}</strong><br><img src="${val}" style="max-width: 200px; border-radius: 8px; margin-top: 5px;"></div>`;
+                    } else {
+                        printContent += `<div style="margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;"><strong>${label}</strong> <span style="color: #333;">${val}</span></div>`;
+                    }
+                }
+            });
+            
+            printContent += `</div>`;
+            
+            const win = window.open('', '', 'width=800,height=600');
+            win.document.write('<html><head><title>عرض السجل</title></head><body>');
+            win.document.write(printContent);
+            win.document.write('</body></html>');
+            win.document.close();
+            win.print();
+        }
+
+        function clearCurrentForm() {
+            document.getElementById('recordForm').reset();
+            document.getElementById('editId').value = '';
+            document.querySelectorAll('.preview-img').forEach(el => el.parentElement.innerHTML = '');
+            document.querySelectorAll('.media-box div[id^="prev_"]').forEach(el => el.innerText = '');
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(records));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href",     dataStr);
+            downloadAnchorNode.setAttribute("download", "guidance_backup_pro.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        // الذكاء الاصطناعي (محاكاة)
+        async function sendAI() {
+            const input = document.getElementById('ai-input');
+            const content = document.getElementById('ai-content');
+            const userText = input.value;
+            if(!userText) return;
+
+            content.innerHTML += `<div class="mb-2 text-right text-blue-600 font-bold">أنت: ${userText}</div>`;
+            input.value = '';
+            content.scrollTop = content.scrollHeight;
+
+            try {
+                // استدعاء Gemini API الحقيقي هنا
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: "أنت مساعد مرشد تربوي. أجب باختصار واحترافية: " + userText }] }] })
+                });
+                const data = await response.json();
+                const aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، حدث خطأ.";
+                
+                content.innerHTML += `<div class="mb-2 text-left text-emerald-600">الذكاء: ${aiReply}</div>`;
+            } catch (e) {
+                content.innerHTML += `<div class="mb-2 text-left text-red-500">خطأ في الاتصال.</div>`;
+            }
+            content.scrollTop = content.scrollHeight;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
